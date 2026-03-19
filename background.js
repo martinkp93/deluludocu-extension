@@ -1,5 +1,5 @@
 /**
- * background.js - Webhook sender for DeluluDocu with persistent state
+ * background.js - Webhook sender for DeluluDocu with persistent state.
  */
 
 async function getCodeState(tabId) {
@@ -88,20 +88,20 @@ CRITICAL INSTRUCTIONS:
 
 async function callGeminiAPI(apiKey, promptText) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent`;
-  
+
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 
+      headers: {
         'Content-Type': 'application/json',
-        'X-goog-api-key': apiKey 
+        'X-goog-api-key': apiKey
       },
       body: JSON.stringify({
         contents: [{ parts: [{ text: promptText }] }],
         systemInstruction: { parts: [{ text: GEMINI_SYSTEM_INSTRUCTION }] }
       })
     });
-    
+
     const responseText = await response.text();
     console.log("DeluluDocu: Raw Gemini API Response ->", responseText);
 
@@ -109,7 +109,7 @@ async function callGeminiAPI(apiKey, promptText) {
       console.error("DeluluDocu: Gemini API Error ->", response.status, responseText);
       return null;
     }
-    
+
     const data = JSON.parse(responseText);
     if (data.candidates && data.candidates.length > 0 && data.candidates[0].content && data.candidates[0].content.parts.length > 0) {
       return data.candidates[0].content.parts[0].text;
@@ -163,7 +163,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         sendResponse({ state: null });
       }
     });
-    return true; 
+    return true;
   }
 
   if (request.action === "CODE_INTERCEPTED") {
@@ -285,7 +285,7 @@ async function pushScriptToGitHub(tabId, requestUrl, eventType = "auto_sync") {
         const templateData = await templateRes.json();
         activeTemplate = decodeURIComponent(escape(atob(templateData.content)));
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // 1. & 2. Push .ds
     let dsSha = null;
@@ -312,7 +312,7 @@ async function pushScriptToGitHub(tabId, requestUrl, eventType = "auto_sync") {
 
     let finalMarkdownContent;
     const currentTimestamp = new Date().toISOString();
-    
+
     if (config.geminiApiKey) {
       chrome.tabs.sendMessage(tabId, { action: "SHOW_TOAST", message: `DeluluDocu: Generating AI Docs...`, type: 'info' }).catch(() => { });
       let prompt;
@@ -325,7 +325,7 @@ async function pushScriptToGitHub(tabId, requestUrl, eventType = "auto_sync") {
       finalMarkdownContent = await callGeminiAPI(config.geminiApiKey, prompt);
       if (finalMarkdownContent) finalMarkdownContent = finalMarkdownContent.replace(/^\`\`\`markdown\n/i, '').replace(/\n\`\`\`$/i, '');
     }
-    
+
     if (!finalMarkdownContent) {
       finalMarkdownContent = existingMarkdown || `# ${state.scriptName}\n\n- **Last Synced:** ${currentTimestamp}`;
     }
