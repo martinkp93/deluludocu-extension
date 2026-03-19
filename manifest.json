@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "DeluluDocu",
+  "version": "1.0.0",
+  "description": "Simple Zoho Deluge script capture and webhook sync.",
+  "permissions": ["storage", "activeTab", "scripting", "notifications"],
+  "host_permissions": ["https://*.zoho.com/*", "https://*.zoho.eu/*", "https://*.zoho.in/*", "https://api.github.com/*", "https://generativelanguage.googleapis.com/*", "https://www.zohoapis.eu/*"],
+  "web_accessible_resources": [
+    {
+      "resources": ["inject.js", "icon.svg"],
+      "matches": ["https://*.zoho.com/*", "https://*.zoho.eu/*", "https://*.zoho.in/*"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icon.svg"
+  },
+  "icons": {
+    "16": "icon.svg",
+    "48": "icon.svg",
+    "128": "icon.svg"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.zoho.com/crm/*", "https://*.zoho.eu/crm/*", "https://*.zoho.in/crm/*",
+        "https://billing.zoho.com/*", "https://billing.zoho.eu/*", "https://billing.zoho.in/*"
+      ],
+      "js": ["content.js"]
+    }
+  ],
+  "commands": {
+    "force-sync": {
+      "description": "Force Webhook Sync"
+    }
+  }
+}
